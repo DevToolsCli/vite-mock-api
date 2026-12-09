@@ -1,0 +1,953 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>@dev_tools_cli/vite-mock-api — Mocks OpenAPI y capa suplementaria en Vite</title>
+  <meta
+    name="description"
+    content="Plugin ligero de Vite sin dependencias de runtime para servir mocks OpenAPI 3.x con JWT, cookies HttpOnly reales, memoria CRUD, errores, headers y escenarios bajo --mode mock."
+  />
+  <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body class="layout-editorial">
+  <header class="topbar">
+    <div class="container topbar__inner">
+      <div class="topbar__left">
+        <a href="#top" class="brand">
+          <span class="brand__icon" aria-hidden="true">
+            <svg width="20" height="20" viewBox="0 0 64 64" fill="none">
+              <rect width="64" height="64" rx="12" fill="#0f6cbd"/>
+              <path d="M18 22h16l12 10-12 10H18" stroke="#ffffff" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>
+              <circle cx="24" cy="32" r="3.5" fill="#ffffff"/>
+            </svg>
+          </span>
+          <span class="brand__name--mono">vite-mock-api</span>
+        </a>
+        <span class="topbar__divider" aria-hidden="true"></span>
+        <nav class="nav-links" aria-label="Navegación principal">
+          <a href="#que-resuelve">Qué resuelve</a>
+          <a href="#instalacion">Instalación</a>
+          <a href="#vista-previa">Vista previa</a>
+          <a href="#documentacion">Configuración</a>
+        </nav>
+      </div>
+      <div class="topbar__actions">
+        <a
+          class="nav-ext"
+          href="https://www.npmjs.com/package/@dev_tools_cli/vite-mock-api"
+          target="_blank"
+          rel="noopener"
+        >
+          <span class="status-dot"></span>
+          <span data-github-repo="DevToolsCli/vite-mock-api">v0.1.0</span>
+        </a>
+        <button type="button" id="theme-toggle" class="btn btn--quiet btn--sm" aria-label="Cambiar tema de color">
+          <span id="theme-toggle-label">Tema oscuro</span>
+        </button>
+        <a
+          class="btn btn--subtle btn--sm"
+          href="https://github.com/DevToolsCli/vite-mock-api"
+          target="_blank"
+          rel="noopener"
+        >
+          GitHub
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <main id="top">
+    <!-- Hero -->
+    <section class="hero-band">
+      <div class="container hero--split">
+        <div>
+          <p class="hero__eyebrow">DevToolsCli · Plugin de Vite</p>
+          <h1 class="hero__title">Mocks OpenAPI, JWT y cookies HttpOnly directamente desde Vite.</h1>
+          <p class="hero__subtitle">
+            Reemplaza Prism, puertos extra y Service Workers por un middleware HTTP nativo en Vite activo solo con
+            <code>vite --mode mock</code>. Funciona sin archivos adicionales y toda la capa suplementaria vive en
+            <code>package.json</code> (o en un archivo independiente opcional).
+          </p>
+          <div class="hero__cta">
+            <a href="#instalacion" class="btn btn--primary btn--lg">Instalar ahora</a>
+            <a href="#documentacion" class="btn btn--secondary btn--lg">Ver configuraciones</a>
+          </div>
+        </div>
+        <div class="hero-meta">
+          <div class="hero-meta__item">
+            <span class="hero-meta__label">Activación</span>
+            <span class="hero-meta__value"><code>vite --mode mock</code></span>
+          </div>
+          <div class="hero-meta__item">
+            <span class="hero-meta__label">Runtime</span>
+            <span class="hero-meta__value">0 dependencias · Node 18+</span>
+          </div>
+          <div class="hero-meta__item">
+            <span class="hero-meta__label">Autenticación</span>
+            <span class="hero-meta__value">JWT HS256 · HttpOnly real</span>
+          </div>
+          <div class="hero-meta__item">
+            <span class="hero-meta__label">Configuración</span>
+            <span class="hero-meta__value"><code>package.json</code> o archivo opcional</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Qué resuelve y cómo funciona -->
+    <section id="que-resuelve" class="section section--surface">
+      <div class="container">
+        <div class="section__head">
+          <h2>Por qué existe y qué hace</h2>
+          <p>
+            Desarrollar sin backend disponible no debería obligarte a mantener procesos paralelos, carpetas de fixtures
+            ni hacks de navegador.
+          </p>
+        </div>
+
+        <div class="pain-grid">
+          <article class="pain-card">
+            <span class="badge badge--info">Sin procesos extra</span>
+            <h3>Adiós Prism, puertos y proxies paralelos</h3>
+            <p>
+              Corre dentro del propio servidor HTTP de Vite (<code>dev</code> y <code>preview</code>) antes del proxy
+              interno. Sin puerto <code>4010</code>, sin <code>mprocs</code> ni procesos huérfanos.
+            </p>
+          </article>
+          <article class="pain-card">
+            <span class="badge badge--success">HTTP real en el mismo origen</span>
+            <h3>Cookies HttpOnly y JWT de verdad</h3>
+            <p>
+              A diferencia de MSW (Service Workers), no se bloquea en <code>vite --host</code> sin HTTPS, funciona con
+              <code>curl</code> y emite encabezados <code>Set-Cookie: ...; HttpOnly</code> reales que el navegador
+              guarda y envía automáticamente.
+            </p>
+          </article>
+          <article class="pain-card">
+            <span class="badge badge--warn">Repositorio limpio</span>
+            <h3>Cero archivos extra por defecto</h3>
+            <p>
+              Descubre automáticamente <code>node_modules/@api/openapi.json</code> (contrato con
+              <code>@dev_tools_cli/auto-openapi</code>) y lee tus reglas suplementarias desde la clave
+              <code>"viteMockApi"</code> en <code>package.json</code> con recarga en caliente.
+            </p>
+          </article>
+        </div>
+
+        <div class="modes-grid">
+          <article class="mode-card">
+            <span class="badge badge--info">Modo A · Por defecto</span>
+            <h3>Integrado con <code>@dev_tools_cli/auto-openapi</code></h3>
+            <p>
+              Localiza <code>node_modules/@api/openapi.json</code> y <code>meta.json</code> (incluso en monorepos),
+              hace matching directo sobre rutas ya prefijadas y responde usando ejemplos o generando datos desde el JSON
+              Schema.
+            </p>
+          </article>
+          <article class="mode-card">
+            <span class="badge badge--success">Modo B · Autónomo</span>
+            <h3>Cualquier proyecto Vite + OpenAPI</h3>
+            <p>
+              Indica <code>spec: './openapi.json'</code> (y <code>proxyPrefix</code> opcional) para usarlo sin
+              <code>auto-openapi</code>, sumando memoria CRUD, auth, errores, headers y escenarios en caliente.
+            </p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- Instalación y uso rápido -->
+    <section id="instalacion" class="section">
+      <div class="container">
+        <div class="section__head">
+          <h2>Instalación y uso rápido</h2>
+          <p>En tres pasos tendrás mocks OpenAPI activos únicamente cuando corras Vite en modo mock.</p>
+        </div>
+
+        <div class="surface-card" data-pivot-group>
+          <div class="pivot-tabs" role="tablist" aria-label="Gestor de paquetes">
+            <button class="pivot-tab active" role="tab" aria-selected="true" data-tab="npm">npm</button>
+            <button class="pivot-tab" role="tab" aria-selected="false" data-tab="pnpm">pnpm</button>
+            <button class="pivot-tab" role="tab" aria-selected="false" data-tab="yarn">yarn</button>
+            <button class="pivot-tab" role="tab" aria-selected="false" data-tab="bun">bun</button>
+          </div>
+
+          <div class="tab-panel active" data-panel="npm" role="tabpanel">
+            <div class="install-step">
+              <div class="step-label"><span>1. Instala el paquete como dependencia de desarrollo</span></div>
+              <div class="code-box">
+                <pre><code id="cmd-npm">npm install -D @dev_tools_cli/vite-mock-api</code></pre>
+                <button class="copy-btn" data-copy="cmd-npm">Copiar</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="tab-panel" data-panel="pnpm" role="tabpanel">
+            <div class="install-step">
+              <div class="step-label"><span>1. Instala el paquete con pnpm</span></div>
+              <div class="code-box">
+                <pre><code id="cmd-pnpm">pnpm add -D @dev_tools_cli/vite-mock-api</code></pre>
+                <button class="copy-btn" data-copy="cmd-pnpm">Copiar</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="tab-panel" data-panel="yarn" role="tabpanel">
+            <div class="install-step">
+              <div class="step-label"><span>1. Instala el paquete con yarn</span></div>
+              <div class="code-box">
+                <pre><code id="cmd-yarn">yarn add -D @dev_tools_cli/vite-mock-api</code></pre>
+                <button class="copy-btn" data-copy="cmd-yarn">Copiar</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="tab-panel" data-panel="bun" role="tabpanel">
+            <div class="install-step">
+              <div class="step-label"><span>1. Instala el paquete con bun</span></div>
+              <div class="code-box">
+                <pre><code id="cmd-bun">bun add -d @dev_tools_cli/vite-mock-api</code></pre>
+                <button class="copy-btn" data-copy="cmd-bun">Copiar</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="surface-card" style="margin-top: 1rem; padding: 1.5rem;">
+          <div class="install-step">
+            <div class="step-label"><span>2. Registra el plugin en <code>vite.config.ts</code></span></div>
+            <div class="code-box">
+              <pre><code id="cmd-vite-config">import { defineConfig } from 'vite';
+import { autoOpenApi } from '@dev_tools_cli/auto-openapi/vite';
+import { viteMockApi } from '@dev_tools_cli/vite-mock-api';
+
+export default defineConfig({
+  plugins: [
+    autoOpenApi({ alias: '@api' }),
+    viteMockApi(),
+  ],
+});</code></pre>
+              <button class="copy-btn" data-copy="cmd-vite-config">Copiar</button>
+            </div>
+          </div>
+
+          <div class="install-step">
+            <div class="step-label"><span>3. Ejecuta Vite en modo mock</span></div>
+            <div class="code-box">
+              <pre><code id="cmd-run-mock">npx vite --mode mock
+# también compatible con preview:
+npx vite preview --mode mock</code></pre>
+              <button class="copy-btn" data-copy="cmd-run-mock">Copiar</button>
+            </div>
+          </div>
+
+          <div class="message-bar" style="margin-top: 1rem;">
+            <span class="message-bar__icon" aria-hidden="true">i</span>
+            <div>
+              <strong>Sin interferencias en desarrollo normal:</strong> al ejecutar <code>vite</code> o
+              <code>vite build</code> sin <code>--mode mock</code>, el plugin no monta ningún middleware y tu proxy real
+              sigue funcionando exactamente igual.
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Vista previa de terminal -->
+    <section id="vista-previa" class="section section--surface">
+      <div class="container">
+        <div class="section__head">
+          <h2>Vista previa en la consola de Vite</h2>
+          <p>
+            Toda la observabilidad de tu app —Vite, logs y peticiones mock con su origen y cookies emitidas— en una sola
+            terminal.
+          </p>
+        </div>
+
+        <div class="ide-frame">
+          <div class="ide-titlebar">
+            <div class="ide-dots" aria-hidden="true"><span></span><span></span><span></span></div>
+            <span>TERMINAL — npx vite --mode mock</span>
+            <span>bash</span>
+          </div>
+          <div class="ide-terminal">
+<span class="t-dim">$</span> <span class="t-cyan">npx vite --mode mock</span>
+
+  <span class="t-green">VITE v6.0.0</span>  <span class="t-dim">ready in 148 ms</span>
+  <span class="t-green">➜</span>  Local:   <span class="t-cyan">http://localhost:5173/</span>
+<span class="t-magenta">[vite-mock-api]</span> Active in mode "mock" — @api (14 ops), config: package.json
+<span class="t-magenta">[vite-mock-api]</span> <span class="t-dim">18:45:01</span> <span class="t-green">POST  </span> /proxy/auth/login -> <span class="t-green">200</span> <span class="t-dim">(auth, 3ms)</span> <span class="t-blue">[Set-Cookie: session_token, refresh_token]</span>
+<span class="t-magenta">[vite-mock-api]</span> <span class="t-dim">18:45:02</span> <span class="t-cyan">GET   </span> /proxy/auth/me    -> <span class="t-green">200</span> <span class="t-dim">(auth, 1ms)</span>
+<span class="t-magenta">[vite-mock-api]</span> <span class="t-dim">18:45:03</span> <span class="t-green">POST  </span> /proxy/users      -> <span class="t-green">201</span> <span class="t-dim">(memory, 2ms)</span>
+<span class="t-magenta">[vite-mock-api]</span> <span class="t-dim">18:45:04</span> <span class="t-cyan">GET   </span> /proxy/orders     -> <span class="t-red">503</span> <span class="t-dim">(error, 110ms)</span>
+<span class="t-magenta">[vite-mock-api]</span> <span class="t-dim">18:45:05</span> <span class="t-cyan">GET   </span> /proxy/orders     -> <span class="t-green">200</span> <span class="t-dim">(openapi, 95ms)</span>
+          </div>
+          <div class="ide-statusbar">
+            <span>vite --mode mock</span>
+            <span>@dev_tools_cli/vite-mock-api</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Documentación completa con desplegables y ejemplos hipotéticos -->
+    <section id="documentacion" class="section">
+      <div class="container">
+        <div class="section__head">
+          <h2>Documentación completa de uso y configuraciones</h2>
+          <p>
+            Explora cada bloque de configuración en detalle. Cada desplegable explica qué hace cada opción junto con un
+            caso hipotético concreto para ver qué configurarías y qué resultado exacto obtendrías.
+          </p>
+        </div>
+
+        <div class="subsection-bar">
+          <h3 class="subsection-title">Guía interactiva de configuraciones</h3>
+          <button class="btn btn--subtle btn--xs" id="toggle-all-docs" data-target="doc-accordion" type="button">
+            Expandir todo
+          </button>
+        </div>
+
+        <div class="doc-accordion" id="doc-accordion">
+          <!-- 1. Activación -->
+          <details class="doc-card" open>
+            <summary class="doc-summary">
+              <div class="doc-summary__main">
+                <span class="doc-cmd">mode · enabled</span>
+                <h4>1. Activación controlada por modo de Vite</h4>
+                <p>Define en qué modos de Vite se enciende el plugin o fuérzalo explícitamente con un booleano.</p>
+              </div>
+              <span class="doc-chevron" aria-hidden="true"></span>
+            </summary>
+            <div class="doc-body">
+              <ul class="doc-props">
+                <li><code>mode</code> (default <code>"mock"</code>): string o arreglo de modos de Vite en los que el middleware se activa.</li>
+                <li><code>enabled</code> (opcional): booleano explícito que anula <code>mode</code> (útil para encenderlo con una variable de entorno).</li>
+              </ul>
+              <div class="scenario-box">
+                <span class="scenario-box__eyebrow">Ejemplo hipotético</span>
+                <p class="scenario-box__text">
+                  Digamos que tu equipo corre desarrollo mock con <code>vite --mode mock</code>, pero también ejecuta
+                  pruebas automatizadas con <code>vite --mode e2e</code> y quieres que ambos usen mocks mientras
+                  <code>vite</code> normal sigue pegando al backend real. Podrías configurar esto en <code>package.json</code>:
+                </p>
+                <div class="code-box">
+                  <pre><code id="ex-mode">{
+  "viteMockApi": {
+    "mode": ["mock", "e2e"]
+  }
+}</code></pre>
+                  <button class="copy-btn" data-copy="ex-mode">Copiar</button>
+                </div>
+                <div class="scenario-result">
+                  <strong>Resultado:</strong> <code>npx vite --mode mock</code> y <code>npx vite --mode e2e</code>
+                  interceptan las peticiones con tus mocks; en cambio <code>npx vite</code> (modo
+                  <code>development</code>) y <code>npx vite build</code> ignoran el plugin por completo.
+                </div>
+              </div>
+            </div>
+          </details>
+
+          <!-- 2. OpenAPI Discovery -->
+          <details class="doc-card">
+            <summary class="doc-summary">
+              <div class="doc-summary__main">
+                <span class="doc-cmd">alias · spec · proxyPrefix</span>
+                <h4>2. Fuente OpenAPI (automática desde auto-openapi o autónoma)</h4>
+                <p>Conecta el motor base a <code>node_modules/@api</code> o a cualquier archivo <code>openapi.json</code>.</p>
+              </div>
+              <span class="doc-chevron" aria-hidden="true"></span>
+            </summary>
+            <div class="doc-body">
+              <ul class="doc-props">
+                <li><code>alias</code> (default <code>"@api"</code>): busca <code>node_modules/&lt;alias&gt;/openapi.json</code> y <code>meta.json</code> caminando hacia arriba desde <code>config.root</code>. Las rutas de <code>auto-openapi</code> ya vienen prefijadas y no se duplican.</li>
+                <li><code>spec</code>: ruta a un archivo <code>openapi.json</code> local o un objeto OpenAPI inline. Activa el modo autónomo e ignora <code>node_modules/@api</code>.</li>
+                <li><code>proxyPrefix</code>: prefijo antepuesto a las rutas <strong>solo en modo autónomo</strong> (sin duplicar si la ruta ya empieza por ese prefijo).</li>
+              </ul>
+              <div class="scenario-box">
+                <span class="scenario-box__eyebrow">Ejemplo hipotético</span>
+                <p class="scenario-box__text">
+                  Digamos que estás en un proyecto independiente sin <code>auto-openapi</code>, tienes un archivo
+                  <code>./specs/store-openapi.json</code> con la ruta <code>/products/{id}</code>, pero tu frontend hace
+                  <code>fetch('/api/products/42')</code>. Podrías configurar esto:
+                </p>
+                <div class="code-box">
+                  <pre><code id="ex-spec">{
+  "viteMockApi": {
+    "spec": "./specs/store-openapi.json",
+    "proxyPrefix": "/api"
+  }
+}</code></pre>
+                  <button class="copy-btn" data-copy="ex-spec">Copiar</button>
+                </div>
+                <div class="scenario-result">
+                  <strong>Resultado:</strong> Al llamar a <code>GET /api/products/42</code>, el plugin lo empareja con
+                  <code>/products/{id}</code> del OpenAPI y devuelve el ejemplo declarado o un JSON válido generado
+                  desde el schema, sin tocar el archivo OpenAPI original.
+                </div>
+              </div>
+            </div>
+          </details>
+
+          <!-- 3. package.json vs configFile -->
+          <details class="doc-card">
+            <summary class="doc-summary">
+              <div class="doc-summary__main">
+                <span class="doc-cmd">package.json · configFile · packageJsonKey</span>
+                <h4>3. Ubicación de la configuración (cero archivos o archivo independiente)</h4>
+                <p>Elige entre mantener todo en <code>package.json</code> o usar un archivo dedicado con comentarios o TypeScript.</p>
+              </div>
+              <span class="doc-chevron" aria-hidden="true"></span>
+            </summary>
+            <div class="doc-body">
+              <ul class="doc-props">
+                <li><code>packageJsonKey</code> (default <code>"viteMockApi"</code>): clave que se lee automáticamente del <code>package.json</code> más cercano.</li>
+                <li><code>configFile</code>: ruta explícita a un archivo independiente (<code>.ts</code>, <code>.mts</code>, <code>.mjs</code>, <code>.js</code>, <code>.jsonc</code>, <code>.json</code>). Si se omite, se autodetecta <code>vite-mock-api.config.*</code> o <code>vite-mock-api.jsonc|json</code> solo si existe. Usa <code>configFile: false</code> para desactivar la autodetección.</li>
+                <li><strong>Precedencia:</strong> Defaults &rarr; <code>package.json</code> &rarr; archivo <code>configFile</code> &rarr; opciones inline en <code>viteMockApi(...)</code>.</li>
+              </ul>
+              <div class="scenario-box">
+                <span class="scenario-box__eyebrow">Ejemplo hipotético</span>
+                <p class="scenario-box__text">
+                  Digamos que tu configuración creció bastante y quieres documentarla con comentarios <code>//</code>
+                  fuera de <code>package.json</code> sin perder la recarga en caliente. Podrías crear
+                  <code>vite-mock-api.jsonc</code> en la raíz (o pasar <code>configFile</code>):
+                </p>
+                <div class="code-box">
+                  <pre><code id="ex-configfile">// vite-mock-api.jsonc
+{
+  // Latencia realista para validar loaders
+  "delay": [80, 200],
+  "headers": {
+    "X-Mock-Source": "standalone-jsonc",
+  }
+}</code></pre>
+                  <button class="copy-btn" data-copy="ex-configfile">Copiar</button>
+                </div>
+                <div class="scenario-result">
+                  <strong>Resultado:</strong> Vite detecta <code>vite-mock-api.jsonc</code> automáticamente, fusiona sus
+                  claves encima de <code>package.json</code> y recarga los mocks al instante cada vez que guardas el archivo.
+                </div>
+              </div>
+            </div>
+          </details>
+
+          <!-- 4. Auth, JWT y Cookies HttpOnly -->
+          <details class="doc-card">
+            <summary class="doc-summary">
+              <div class="doc-summary__main">
+                <span class="doc-cmd">auth · cookie (HttpOnly) · bearer · login/refresh/logout/me</span>
+                <h4>4. Autenticación, tokens JWT y cookies HttpOnly reales</h4>
+                <p>Simula sesiones completas con JWT HS256 verificables, cookies <code>HttpOnly</code>, refresh y revocación.</p>
+              </div>
+              <span class="doc-chevron" aria-hidden="true"></span>
+            </summary>
+            <div class="doc-body">
+              <ul class="doc-props">
+                <li><code>cookie</code>: activa cookies <code>HttpOnly</code> reales (<code>name</code>, <code>refreshName</code>, <code>httpOnly: true</code>, <code>sameSite</code>, <code>path</code>, <code>maxAge</code>, <code>secure</code>).</li>
+                <li><code>bearer</code> (default <code>true</code>): valida también encabezados <code>Authorization: Bearer &lt;jwt&gt;</code>.</li>
+                <li><code>respectOpenApiSecurity</code>: exige autenticación automáticamente en cualquier operación cuyo OpenAPI declare <code>security</code>.</li>
+                <li><code>protectedRoutes</code> / <code>publicRoutes</code>: patrones explícitos protegidos o exentos del guard.</li>
+                <li><code>login</code>, <code>refresh</code>, <code>logout</code>, <code>me</code>: endpoints declarativos que firman, rotan, revocan tokens y emiten/borran cookies sin escribir código.</li>
+              </ul>
+              <div class="scenario-box">
+                <span class="scenario-box__eyebrow">Ejemplo hipotético</span>
+                <p class="scenario-box__text">
+                  Digamos que necesitas probar que tu pantalla de login rechaza contraseñas incorrectas con
+                  <code>401</code>, guarda la sesión en una cookie <code>HttpOnly</code> (invisible para
+                  <code>document.cookie</code>), permite consultar <code>/proxy/auth/me</code> y al cerrar sesión
+                  invalida el token para que no vuelva a funcionar. Podrías configurar esto en <code>package.json</code>:
+                </p>
+                <div class="code-box">
+                  <pre><code id="ex-auth">{
+  "viteMockApi": {
+    "auth": {
+      "cookie": { "name": "session_token", "httpOnly": true, "sameSite": "Lax", "path": "/" },
+      "bearer": true,
+      "respectOpenApiSecurity": true,
+      "protectedRoutes": ["/proxy/orders/*"],
+      "login": {
+        "route": "POST /proxy/auth/login",
+        "credentials": [
+          {
+            "match": { "email": "admin@acme.com", "password": "secret" },
+            "claims": { "sub": "u-1", "email": "admin@acme.com", "role": "admin" }
+          }
+        ],
+        "setCookie": true,
+        "includeTokenInBody": true
+      },
+      "refresh": { "route": "POST /proxy/auth/refresh", "setCookie": true },
+      "logout": { "route": "POST /proxy/auth/logout", "clearCookie": true, "revokeToken": true },
+      "me": { "route": "GET /proxy/auth/me", "wrapField": "user" }
+    }
+  }
+}</code></pre>
+                  <button class="copy-btn" data-copy="ex-auth">Copiar</button>
+                </div>
+                <div class="scenario-result">
+                  <strong>Resultado:</strong> <code>POST /proxy/auth/login</code> con credenciales válidas responde
+                  <code>200</code> con <code>accessToken</code> + <code>Set-Cookie: session_token=...; Path=/; HttpOnly; SameSite=Lax</code>.
+                  Las siguientes llamadas a <code>GET /proxy/auth/me</code> y <code>GET /proxy/orders</code> envían la
+                  cookie automáticamente y pasan el guard. Al llamar <code>POST /proxy/auth/logout</code>, se emite
+                  <code>Max-Age=0</code> y cualquier reutilización del token anterior devuelve <code>401</code> con
+                  <code>reason: "revoked"</code>.
+                </div>
+              </div>
+            </div>
+          </details>
+
+          <!-- 5. Memoria CRUD y Estado -->
+          <details class="doc-card">
+            <summary class="doc-summary">
+              <div class="doc-summary__main">
+                <span class="doc-cmd">memory.collections · memory.state</span>
+                <h4>5. Memoria CRUD persistente durante la sesión</h4>
+                <p>Convierte cualquier recurso REST en una colección viva en memoria con datos iniciales (<code>seed</code>).</p>
+              </div>
+              <span class="doc-chevron" aria-hidden="true"></span>
+            </summary>
+            <div class="doc-body">
+              <ul class="doc-props">
+                <li><code>memory.collections.&lt;nombre&gt;</code>: define <code>basePath</code> (ej. <code>/proxy/users</code>), <code>idField</code> (default <code>"id"</code>), <code>seed</code> inicial, y wrappers opcionales <code>listWrapper</code> / <code>itemWrapper</code>.</li>
+                <li>Responde automáticamente a <code>GET</code> (con filtro por query params y paginación <code>page</code>/<code>limit</code>), <code>GET /{id}</code>, <code>POST</code> (genera UUID si falta <code>id</code> y retorna <code>201</code>), <code>PATCH /{id}</code>, <code>PUT /{id}</code> y <code>DELETE /{id}</code> (<code>204</code>).</li>
+                <li><code>memory.state</code>: mapa clave-valor compartido accesible en plantillas vía <code>{{state.clave}}</code>.</li>
+              </ul>
+              <div class="scenario-box">
+                <span class="scenario-box__eyebrow">Ejemplo hipotético</span>
+                <p class="scenario-box__text">
+                  Digamos que estás desarrollando un CRUD de usuarios y necesitas que al crear un usuario nuevo en tu
+                  formulario aparezca realmente en la tabla, puedas editar su nombre y al eliminarlo desaparezca sin
+                  tener que montar una base de datos. Podrías configurar esto:
+                </p>
+                <div class="code-box">
+                  <pre><code id="ex-memory">{
+  "viteMockApi": {
+    "memory": {
+      "collections": {
+        "users": {
+          "basePath": "/proxy/users",
+          "seed": [
+            { "id": "u-1", "name": "Ana", "role": "admin" }
+          ]
+        }
+      }
+    }
+  }
+}</code></pre>
+                  <button class="copy-btn" data-copy="ex-memory">Copiar</button>
+                </div>
+                <div class="scenario-result">
+                  <strong>Resultado:</strong> <code>GET /proxy/users</code> devuelve a Ana; tras hacer
+                  <code>POST /proxy/users</code> con <code>{"name":"Luis"}</code> recibes <code>201</code> con un
+                  <code>id</code> generado, y el siguiente <code>GET /proxy/users</code> ya lista a Ana y a Luis. Si
+                  haces <code>DELETE /proxy/users/u-1</code>, responde <code>204</code> y <code>GET /proxy/users/u-1</code>
+                  devuelve <code>404</code>.
+                </div>
+              </div>
+            </div>
+          </details>
+
+          <!-- 6. Overrides de rutas y plantillas -->
+          <details class="doc-card">
+            <summary class="doc-summary">
+              <div class="doc-summary__main">
+                <span class="doc-cmd">routes · {{plantillas}} · mergeWithOpenApi</span>
+                <h4>6. Overrides por ruta, plantillas dinámicas y fusión con OpenAPI</h4>
+                <p>Personaliza respuestas puntuales sin duplicar todo el esquema del OpenAPI.</p>
+              </div>
+              <span class="doc-chevron" aria-hidden="true"></span>
+            </summary>
+            <div class="doc-body">
+              <ul class="doc-props">
+                <li>Claves en formato <code>"METHOD /ruta/{id}"</code> (acepta <code>{id}</code>, <code>:id</code>, <code>*</code> y <code>ALL</code>).</li>
+                <li>Opciones por ruta: <code>status</code>, <code>body</code>, <code>headers</code>, <code>cookies</code>, <code>clearCookies</code>, <code>delay</code>, <code>example</code>, <code>mergeWithOpenApi</code> y <code>passthrough</code>.</li>
+                <li>Plantillas en strings: <code>{{params.*}}</code>, <code>{{query.*}}</code>, <code>{{body.*}}</code>, <code>{{headers.*}}</code>, <code>{{cookies.*}}</code>, <code>{{auth.*}}</code>, <code>{{state.*}}</code>, <code>{{uuid}}</code> y <code>{{now}}</code>.</li>
+              </ul>
+              <div class="scenario-box">
+                <span class="scenario-box__eyebrow">Ejemplo hipotético</span>
+                <p class="scenario-box__text">
+                  Digamos que <code>GET /proxy/users/{id}</code> ya devuelve un objeto completo desde OpenAPI con 12
+                  campos, pero quieres que el <code>id</code> siempre coincida con el de la URL, marcar
+                  <code>role: "admin"</code> y emitir una cookie <code>HttpOnly</code> de seguimiento. Podrías
+                  configurar esto:
+                </p>
+                <div class="code-box">
+                  <pre><code id="ex-routes">{
+  "viteMockApi": {
+    "routes": {
+      "GET /proxy/users/{id}": {
+        "mergeWithOpenApi": true,
+        "headers": { "X-Requested-User": "{{params.id}}" },
+        "cookies": [
+          { "name": "last_viewed", "value": "{{params.id}}", "httpOnly": true }
+        ],
+        "body": {
+          "id": "{{params.id}}",
+          "role": "admin",
+          "fetchedAt": "{{now}}"
+        }
+      }
+    }
+  }
+}</code></pre>
+                  <button class="copy-btn" data-copy="ex-routes">Copiar</button>
+                </div>
+                <div class="scenario-result">
+                  <strong>Resultado:</strong> Al consultar <code>GET /proxy/users/usr-99</code>, se genera la respuesta
+                  base de OpenAPI y se sobreescriben solo <code>id: "usr-99"</code>, <code>role: "admin"</code> y
+                  <code>fetchedAt</code>, además de añadir el header <code>X-Requested-User: usr-99</code> y la cookie
+                  <code>HttpOnly</code> <code>last_viewed=usr-99</code>.
+                </div>
+              </div>
+            </div>
+          </details>
+
+          <!-- 7. Errores y fallos controlados -->
+          <details class="doc-card">
+            <summary class="doc-summary">
+              <div class="doc-summary__main">
+                <span class="doc-cmd">errors · times · rate · when</span>
+                <h4>7. Simulación de errores, reintentos y fallos condicionales</h4>
+                <p>Inyecta errores reproducibles por número de intentos, probabilidad o valores de la petición.</p>
+              </div>
+              <span class="doc-chevron" aria-hidden="true"></span>
+            </summary>
+            <div class="doc-body">
+              <ul class="doc-props">
+                <li><code>match</code>: ruta objetivo (ej. <code>"GET /proxy/orders"</code> o <code>"ALL /proxy/*"</code>).</li>
+                <li><code>status</code> / <code>body</code>: si omites <code>body</code>, intenta generar el payload de error definido para ese código en el OpenAPI.</li>
+                <li><code>times</code>: falla únicamente las primeras <em>N</em> veces y luego deja pasar al flujo normal.</li>
+                <li><code>rate</code>: probabilidad entre <code>0</code> y <code>1</code> de fallar (ej. <code>0.25</code> = 25%).</li>
+                <li><code>when</code>: condición exacta sobre <code>query.*</code>, <code>header.*</code>, <code>cookie.*</code> o <code>body.*</code>.</li>
+              </ul>
+              <div class="scenario-box">
+                <span class="scenario-box__eyebrow">Ejemplo hipotético</span>
+                <p class="scenario-box__text">
+                  Digamos que agregaste lógica de reintentos automáticos en tu cliente HTTP y quieres probar que si
+                  <code>GET /proxy/orders</code> cae con <code>503</code> la primera vez, el segundo intento sí carga
+                  los pedidos; y además quieres probar un error <code>422</code> cuando alguien envía
+                  <code>amount: 0</code> en el checkout. Podrías configurar esto:
+                </p>
+                <div class="code-box">
+                  <pre><code id="ex-errors">{
+  "viteMockApi": {
+    "errors": [
+      {
+        "match": "GET /proxy/orders",
+        "status": 503,
+        "body": { "error": "Backend reiniciando" },
+        "times": 1
+      },
+      {
+        "match": "POST /proxy/checkout",
+        "status": 422,
+        "when": { "body.amount": 0 },
+        "body": { "error": "El monto debe ser mayor a cero" }
+      }
+    ]
+  }
+}</code></pre>
+                  <button class="copy-btn" data-copy="ex-errors">Copiar</button>
+                </div>
+                <div class="scenario-result">
+                  <strong>Resultado:</strong> La primera llamada a <code>GET /proxy/orders</code> devuelve
+                  <code>503</code>, y el reintento automático de tu app recibe <code>200</code> con los pedidos reales
+                  del mock. En <code>POST /proxy/checkout</code>, solo falla con <code>422</code> cuando
+                  <code>body.amount === 0</code>.
+                </div>
+              </div>
+            </div>
+          </details>
+
+          <!-- 8. Latencia, headers y passthrough -->
+          <details class="doc-card">
+            <summary class="doc-summary">
+              <div class="doc-summary__main">
+                <span class="doc-cmd">delay · headers · passthrough</span>
+                <h4>8. Latencia de red, headers globales y modo híbrido (passthrough)</h4>
+                <p>Simula tiempos de red reales, agrega headers comunes y deja pasar rutas puntuales al backend real.</p>
+              </div>
+              <span class="doc-chevron" aria-hidden="true"></span>
+            </summary>
+            <div class="doc-body">
+              <ul class="doc-props">
+                <li><code>delay</code>: milisegundos fijos (<code>250</code>) o rango aleatorio <code>[min, max]</code> (<code>[150, 450]</code>).</li>
+                <li><code>headers</code>: mapa de encabezados agregados automáticamente a todas las respuestas mock.</li>
+                <li><code>passthrough</code>: arreglo de patrones de ruta que saltan el mock y continúan hacia el proxy real de Vite.</li>
+              </ul>
+              <div class="scenario-box">
+                <span class="scenario-box__eyebrow">Ejemplo hipotético</span>
+                <p class="scenario-box__text">
+                  Digamos que necesitas revisar visualmente tus <em>skeletons</em> de carga con una latencia parecida a
+                  producción, añadir el header <code>X-Env: mock</code> en todas las respuestas, y dejar que únicamente
+                  los endpoints de <code>/proxy/payments/*</code> pasen al servidor real de staging. Podrías configurar:
+                </p>
+                <div class="code-box">
+                  <pre><code id="ex-delay">{
+  "viteMockApi": {
+    "delay": [180, 420],
+    "headers": {
+      "X-Env": "mock",
+      "Cache-Control": "no-store"
+    },
+    "passthrough": ["/proxy/payments/*"]
+  }
+}</code></pre>
+                  <button class="copy-btn" data-copy="ex-delay">Copiar</button>
+                </div>
+                <div class="scenario-result">
+                  <strong>Resultado:</strong> Cada respuesta mock tarda entre 180 ms y 420 ms e incluye
+                  <code>X-Env: mock</code>, mientras cualquier llamada a <code>/proxy/payments/...</code> atraviesa el
+                  middleware sin ser consumida y llega directo a tu proxy real configurado en Vite.
+                </div>
+              </div>
+            </div>
+          </details>
+
+          <!-- 9. Escenarios y headers x-mock-* -->
+          <details class="doc-card">
+            <summary class="doc-summary">
+              <div class="doc-summary__main">
+                <span class="doc-cmd">scenarios · activeScenario · x-mock-*</span>
+                <h4>9. Escenarios nombrados y control por petición en runtime</h4>
+                <p>Alterna estados completos de la API (vacío, expirado, error masivo) sin reiniciar Vite ni editar código.</p>
+              </div>
+              <span class="doc-chevron" aria-hidden="true"></span>
+            </summary>
+            <div class="doc-body">
+              <ul class="doc-props">
+                <li><code>scenarios</code>: diccionario de perfiles nombrados; cada escenario puede definir sus propios <code>routes</code>, <code>errors</code>, <code>headers</code> y <code>delay</code>.</li>
+                <li><code>activeScenario</code>: escenario activo por defecto al arrancar (o <code>null</code>).</li>
+                <li><code>allowRuntimeHeaders</code> (default <code>true</code>): habilita encabezados <code>x-mock-scenario</code>, <code>x-mock-status</code>, <code>x-mock-example</code>, <code>x-mock-delay</code> y <code>x-mock-passthrough</code> por petición.</li>
+              </ul>
+              <div class="scenario-box">
+                <span class="scenario-box__eyebrow">Ejemplo hipotético</span>
+                <p class="scenario-box__text">
+                  Digamos que necesitas validar cómo se ve el <em>empty state</em> de tu pantalla de pedidos y también
+                  probar qué hace la app cuando todas las APIs responden <code>401</code> por sesión vencida. Podrías
+                  definir dos escenarios:
+                </p>
+                <div class="code-box">
+                  <pre><code id="ex-scenarios">{
+  "viteMockApi": {
+    "scenarios": {
+      "empty-orders": {
+        "routes": {
+          "GET /proxy/orders": { "status": 200, "body": [] }
+        }
+      },
+      "session-expired": {
+        "errors": [
+          { "match": "ALL /proxy/*", "status": 401, "body": { "error": "Session expired" } }
+        ]
+      }
+    }
+  }
+}</code></pre>
+                  <button class="copy-btn" data-copy="ex-scenarios">Copiar</button>
+                </div>
+                <div class="scenario-result">
+                  <strong>Resultado:</strong> Al enviar <code>x-mock-scenario: empty-orders</code> en una petición (o
+                  activar el escenario globalmente con <code>POST /__mock__/scenario</code>), <code>GET /proxy/orders</code>
+                  devuelve <code>[]</code> al instante y puedes verificar el estado vacío sin tocar ningún archivo.
+                </div>
+              </div>
+            </div>
+          </details>
+
+          <!-- 10. Handlers programáticos -->
+          <details class="doc-card">
+            <summary class="doc-summary">
+              <div class="doc-summary__main">
+                <span class="doc-cmd">handlers · defineMockConfig</span>
+                <h4>10. Handlers programáticos tipados (escape hatch en JS/TS)</h4>
+                <p>Cuando un endpoint necesita lógica personalizada en código, accede al contexto completo <code>ctx</code>.</p>
+              </div>
+              <span class="doc-chevron" aria-hidden="true"></span>
+            </summary>
+            <div class="doc-body">
+              <ul class="doc-props">
+                <li>Se pueden declarar inline en <code>viteMockApi({ handlers })</code> o en un archivo <code>vite-mock-api.config.ts</code> con <code>defineMockConfig</code>.</li>
+                <li><code>ctx</code> expone <code>params</code>, <code>query</code>, <code>headers</code>, <code>body</code>, <code>auth</code>, <code>cookies.get/set/clear</code>, <code>tokens.sign/verify/revoke</code>, <code>store</code>, <code>openapi.generate()</code>, <code>json/text/empty/error/passThrough</code>.</li>
+              </ul>
+              <div class="scenario-box">
+                <span class="scenario-box__eyebrow">Ejemplo hipotético</span>
+                <p class="scenario-box__text">
+                  Digamos que tienes un endpoint <code>POST /proxy/coupons/apply</code> donde necesitas validar si un
+                  cupón ya fue usado en memoria, aplicar un 20 % de descuento sobre <code>body.total</code> y devolver
+                  el resto de campos generados desde el OpenAPI. Podrías escribir esto en
+                  <code>vite-mock-api.config.ts</code>:
+                </p>
+                <div class="code-box">
+                  <pre><code id="ex-handlers">import { defineMockConfig } from '@dev_tools_cli/vite-mock-api';
+
+export default defineMockConfig({
+  handlers: {
+    'POST /proxy/coupons/apply': (ctx) => {
+      const { code, total } = ctx.body as { code: string; total: number };
+      if (ctx.store.get(`coupon:${code}`)) {
+        return ctx.error(409, 'Este cupón ya fue canjeado');
+      }
+      ctx.store.set(`coupon:${code}`, true);
+      const base = ctx.openapi.generate(200);
+      return ctx.json({ ...(base.body as object), code, finalTotal: total * 0.8 });
+    },
+  },
+});</code></pre>
+                  <button class="copy-btn" data-copy="ex-handlers">Copiar</button>
+                </div>
+                <div class="scenario-result">
+                  <strong>Resultado:</strong> La primera vez que envías <code>{"code":"PROMO20","total":100}</code>
+                  recibes <code>200</code> con <code>finalTotal: 80</code>; si intentas aplicarlo una segunda vez en la
+                  misma sesión, el handler responde <code>409</code> con <code>"Este cupón ya fue canjeado"</code>.
+                </div>
+              </div>
+            </div>
+          </details>
+
+          <!-- 11. Control endpoints & logging -->
+          <details class="doc-card">
+            <summary class="doc-summary">
+              <div class="doc-summary__main">
+                <span class="doc-cmd">controlEndpoints · /__mock__/* · log</span>
+                <h4>11. Endpoints de control para E2E y observabilidad en consola</h4>
+                <p>Resetea estado en memoria, consulta el historial de peticiones y fabrica tokens desde tests o <code>curl</code>.</p>
+              </div>
+              <span class="doc-chevron" aria-hidden="true"></span>
+            </summary>
+            <div class="doc-body">
+              <ul class="doc-props">
+                <li><code>controlEndpoints</code> (default <code>true</code>): expone <code>/__mock__/*</code>. Pasa <code>false</code> para deshabilitarlo o un string (ej. <code>"/__dev_mock__"</code>) para cambiar el prefijo.</li>
+                <li><code>log</code> (default <code>true</code>): acepta <code>true</code>, <code>"minimal"</code>, <code>"verbose"</code> o <code>false</code>; <code>colors</code> controla códigos ANSI y <code>historyLimit</code> (default <code>100</code>) el tamaño del historial.</li>
+              </ul>
+              <div class="scenario-box">
+                <span class="scenario-box__eyebrow">Ejemplo hipotético</span>
+                <p class="scenario-box__text">
+                  Digamos que estás corriendo una suite de Playwright y antes de cada prueba necesitas dejar la memoria
+                  en su <code>seed</code> inicial, activar el escenario <code>empty-orders</code> y al final comprobar
+                  si el frontend realmente llamó a <code>POST /proxy/orders</code>. En tu hook <code>beforeEach</code>
+                  harías:
+                </p>
+                <div class="code-box">
+                  <pre><code id="ex-control">await fetch('http://localhost:5173/__mock__/reset', { method: 'POST' });
+
+await fetch('http://localhost:5173/__mock__/scenario', {
+  method: 'POST',
+  headers: { 'Content-Type': 'application/json' },
+  body: JSON.stringify({ scenario: 'empty-orders' }),
+});
+
+// Al terminar el test, audita las llamadas interceptadas:
+const { requests } = await (await fetch('http://localhost:5173/__mock__/requests')).json();</code></pre>
+                  <button class="copy-btn" data-copy="ex-control">Copiar</button>
+                </div>
+                <div class="scenario-result">
+                  <strong>Resultado:</strong> Cada test arranca con colecciones, contadores <code>times</code> y tokens
+                  revocados limpios, el escenario activo listo en milisegundos y un registro exacto de cada request
+                  interceptado para hacer tus aserciones.
+                </div>
+              </div>
+            </div>
+          </details>
+        </div>
+
+        <!-- Tablas de referencia rápida -->
+        <div class="specs-grid" style="margin-top: 2rem;">
+          <div>
+            <h3 class="subsection-title">Headers de control en runtime</h3>
+            <div class="table-wrap">
+              <table class="fluent-table">
+                <thead>
+                  <tr>
+                    <th>Header</th>
+                    <th>Efecto en la petición</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td><code>x-mock-status</code></td>
+                    <td>Fuerza un código HTTP específico (usa el schema/ejemplo de ese status en OpenAPI si existe).</td>
+                  </tr>
+                  <tr>
+                    <td><code>x-mock-example</code></td>
+                    <td>Selecciona un ejemplo nombrado del bloque <code>examples</code> de OpenAPI.</td>
+                  </tr>
+                  <tr>
+                    <td><code>x-mock-delay</code></td>
+                    <td>Aplica latencia puntual en milisegundos (ej. <code>800</code>).</td>
+                  </tr>
+                  <tr>
+                    <td><code>x-mock-scenario</code></td>
+                    <td>Aplica un escenario nombrado únicamente a esa petición.</td>
+                  </tr>
+                  <tr>
+                    <td><code>x-mock-passthrough</code></td>
+                    <td>Con <code>true</code>, salta el mock y deja pasar la petición al proxy real.</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <div>
+            <h3 class="subsection-title">Endpoints de control (<code>/__mock__/*</code>)</h3>
+            <div class="table-wrap">
+              <table class="fluent-table">
+                <thead>
+                  <tr>
+                    <th>Endpoint</th>
+                    <th>Propósito</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td><code>GET /__mock__/status</code></td>
+                    <td>Estado actual, spec cargada, escenario y colecciones.</td>
+                  </tr>
+                  <tr>
+                    <td><code>POST /__mock__/reset</code></td>
+                    <td>Restaura <code>seed</code>, estado, tokens y contadores <code>times</code>.</td>
+                  </tr>
+                  <tr>
+                    <td><code>GET|POST /__mock__/scenario</code></td>
+                    <td>Consulta o cambia el escenario activo en caliente.</td>
+                  </tr>
+                  <tr>
+                    <td><code>GET|POST /__mock__/store</code></td>
+                    <td>Inspecciona o muta <code>state</code> y colecciones en memoria.</td>
+                  </tr>
+                  <tr>
+                    <td><code>GET|DELETE /__mock__/requests</code></td>
+                    <td>Historial de peticiones interceptadas y limpieza.</td>
+                  </tr>
+                  <tr>
+                    <td><code>POST /__mock__/token</code></td>
+                    <td>Genera un JWT HS256 válido al vuelo para pruebas.</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="container footer__inner">
+      <p><strong>@dev_tools_cli/vite-mock-api</strong> · DevToolsCli · Licencia MIT</p>
+      <div class="footer__links">
+        <a href="#que-resuelve">Qué resuelve</a>
+        <a href="#instalacion">Instalación</a>
+        <a href="#documentacion">Configuración</a>
+        <a href="https://www.npmjs.com/package/@dev_tools_cli/vite-mock-api" target="_blank" rel="noopener">npm</a>
+        <a href="https://github.com/DevToolsCli/vite-mock-api" target="_blank" rel="noopener">GitHub</a>
+      </div>
+    </div>
+  </footer>
+
+  <script src="./app.js"></script>
+</body>
+</html>

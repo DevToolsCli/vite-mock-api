@@ -12,6 +12,9 @@
   <link rel="stylesheet" href="./styles.css" />
 </head>
 <body class="layout-editorial">
+  <nav id="dt-org-nav" data-devtools-repo="vite-mock-api" aria-label="Navegación de organización DevToolsCli" style="min-height:39px;border-bottom:1px solid rgba(128,128,128,0.18);display:flex;align-items:center;padding:0 24px;font-size:12.5px;">
+    <a href="https://devtoolscli.github.io/.github/" style="color:inherit;text-decoration:none;font-weight:600;">← DevToolsCli · Catálogo</a>
+  </nav>
   <header class="topbar">
     <div class="container topbar__inner">
       <div class="topbar__left">
@@ -939,6 +942,7 @@ const { requests } = await (await fetch('http://localhost:5173/__mock__/requests
     <div class="container footer__inner">
       <p><strong>@dev_tools_cli/vite-mock-api</strong> · DevToolsCli · Licencia MIT</p>
       <div class="footer__links">
+        <a href="https://devtoolscli.github.io/.github/">Catálogo DevToolsCli</a>
         <a href="#que-resuelve">Qué resuelve</a>
         <a href="#instalacion">Instalación</a>
         <a href="#documentacion">Configuración</a>
@@ -948,6 +952,7 @@ const { requests } = await (await fetch('http://localhost:5173/__mock__/requests
     </div>
   </footer>
 
+  <script src="https://devtoolscli.github.io/.github/org-nav.js" defer></script>
   <script src="./app.js"></script>
 </body>
 </html>

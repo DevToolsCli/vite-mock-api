@@ -1,5 +1,7 @@
 # @dev_tools_cli/vite-mock-api
 
+> Parte de [**DevToolsCli**](https://github.com/DevToolsCli) · [Documentación](https://devtoolscli.github.io/vite-mock-api/) · [Catálogo de herramientas](https://devtoolscli.github.io/.github/)
+
 Sirve mocks OpenAPI 3.x junto con autenticación real (JWT y cookies `HttpOnly`), estado CRUD en memoria, errores controlados, headers y escenarios directamente desde el servidor HTTP de Vite — sin Prism, sin Service Workers, sin puertos extra y sin ensuciar tu repositorio con archivos adicionales.
 
 ## Por qué existe

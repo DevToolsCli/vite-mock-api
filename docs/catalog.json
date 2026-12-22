@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "category": "plugins",
+  "categoryLabel": "Plugins de Vite",
+  "categoryDescription": "Plugins que se agregan directamente a tu vite.config.ts, sin CLI ni extensión.",
+  "categoryOrder": 1,
+  "types": ["vite-plugin"]
+}
